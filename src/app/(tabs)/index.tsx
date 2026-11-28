@@ -1,15 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { DailySummaryCard } from '@/components/DailySummaryCard';
 import { DayHeader } from '@/components/DayHeader';
 import { MealSection } from '@/components/MealSection';
-import { seedDemoDay } from '@/db/devSeed';
+import { deleteEntry } from '@/db/repositories/logEntries';
 import { todayKey } from '@/domain/date';
-import { MEALS } from '@/domain/types';
+import { type LogEntry, MEALS } from '@/domain/types';
 import { useDailySummary } from '@/hooks/useDailySummary';
 import { de } from '@/i18n/de';
 import { radius, spacing, useColors } from '@/theme';
@@ -19,6 +20,27 @@ export default function TodayScreen() {
   const db = useSQLiteContext();
   const [date, setDate] = useState(todayKey());
   const { entries, totals, targets, loading, reload } = useDailySummary(date);
+
+  function editEntry(e: LogEntry) {
+    router.push({
+      pathname: '/log/[foodId]',
+      params: { foodId: String(e.foodId), entryId: String(e.id), date: e.date },
+    });
+  }
+
+  function confirmDelete(e: LogEntry) {
+    Alert.alert(de.amount.deleteTitle, de.amount.deleteMessage(e.foodName), [
+      { text: de.common.cancel, style: 'cancel' },
+      {
+        text: de.common.delete,
+        style: 'destructive',
+        onPress: async () => {
+          await deleteEntry(db, e.id);
+          await reload();
+        },
+      },
+    ]);
+  }
 
   return (
     <SafeAreaView edges={['top']} style={[styles.safe, { backgroundColor: c.background }]}>
@@ -31,24 +53,22 @@ export default function TodayScreen() {
         ) : null}
 
         {MEALS.map((meal) => (
-          <MealSection key={meal} meal={meal} entries={entries.filter((e) => e.meal === meal)} />
+          <MealSection
+            key={meal}
+            meal={meal}
+            entries={entries.filter((e) => e.meal === meal)}
+            onPressEntry={editEntry}
+            onDeleteEntry={confirmDelete}
+          />
         ))}
 
-        {__DEV__ ? (
-          <Pressable
-            onPress={async () => {
-              await seedDemoDay(db, date);
-              await reload();
-            }}>
-            <Text style={[styles.devLink, { color: c.textMuted }]}>{de.today.seedDemo}</Text>
-          </Pressable>
-        ) : null}
       </ScrollView>
 
       <View pointerEvents="box-none" style={styles.fabWrap}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={de.today.add}
+          onPress={() => router.push({ pathname: '/log/search', params: { date } })}
           style={({ pressed }) => [styles.fab, { backgroundColor: c.primary, opacity: pressed ? 0.8 : 1 }]}>
           <Ionicons name="add" size={22} color={c.onPrimary} />
           <Text style={[styles.fabText, { color: c.onPrimary }]}>{de.today.add}</Text>
@@ -62,7 +82,6 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: 96 },
   empty: { textAlign: 'center', paddingVertical: spacing.xl, fontSize: 15 },
-  devLink: { textAlign: 'center', paddingVertical: spacing.md, fontSize: 13, textDecorationLine: 'underline' },
   fabWrap: { position: 'absolute', right: spacing.lg, bottom: spacing.lg },
   fab: {
     flexDirection: 'row',

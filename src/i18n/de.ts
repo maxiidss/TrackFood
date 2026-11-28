@@ -1,4 +1,4 @@
-import type { Meal } from '@/domain/types';
+import type { FoodSource, Meal } from '@/domain/types';
 
 /** Alle UI-Texte zentral. Keine Strings direkt in Komponenten. */
 export const de = {
@@ -21,8 +21,36 @@ export const de = {
     over: (value: string) => `${value} kcal über dem Ziel`,
     empty: 'Noch nichts eingetragen.',
     add: 'Hinzufügen',
-    seedDemo: 'Testdaten anlegen (nur Dev)',
     estimate: 'Schätzung',
+    deleteAction: 'Löschen',
+  },
+  search: {
+    title: 'Lebensmittel hinzufügen',
+    placeholder: 'Lebensmittel oder Produkt suchen',
+    hint: 'Gib mindestens 2 Zeichen ein, um zu suchen.',
+    sectionRecent: 'Zuletzt verwendet',
+    sectionLocal: 'Meine Lebensmittel',
+    sectionOff: 'Produkte (Open Food Facts)',
+    sectionUsda: 'Grundnahrungsmittel (USDA)',
+    noResults: 'Keine Treffer.',
+    errorOff: 'Open Food Facts ist gerade nicht erreichbar.',
+    errorUsda: 'USDA ist gerade nicht erreichbar.',
+    tapToRetry: 'Tippen zum Wiederholen.',
+    per100g: (kcal: string) => `${kcal} kcal / 100 g`,
+    sourceBadge: { off: 'OFF', usda: 'USDA', custom: 'EIGEN' } satisfies Record<FoodSource, string>,
+  },
+  amount: {
+    title: 'Menge',
+    titleEdit: 'Eintrag bearbeiten',
+    quantity: 'Menge in Gramm',
+    portion: (g: string) => `1 Portion (${g} g)`,
+    invalid: (max: number) => `Bitte eine Menge über 0 und bis ${max} g eingeben.`,
+    meal: 'Mahlzeit',
+    preview: 'Nährwerte für diese Menge',
+    notFound: 'Lebensmittel nicht gefunden.',
+    deleteEntry: 'Eintrag löschen',
+    deleteTitle: 'Eintrag löschen?',
+    deleteMessage: (name: string) => `„${name}“ wird aus dem Tagebuch entfernt.`,
   },
   macros: {
     kcal: 'Kalorien',

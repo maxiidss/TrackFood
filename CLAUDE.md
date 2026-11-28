@@ -72,7 +72,15 @@ Vor jedem Commit: Typecheck, Tests und Lint müssen grün sein. Nach jedem Featu
 - `EXPO_PUBLIC_USDA_API_KEY` in `.env.local` (nicht committen). Übergangslösung bis Feature 5,
   danach läuft USDA über das Backend. Ohne Key wird `DEMO_KEY` verwendet (stark limitiert).
 
+## Nährwertsuche (Stand Feature 2)
+
+- Suche parallel: lokal (sofort) → Open Food Facts (`cgi/search.pl`, lc/cc=de) → USDA (Foundation + SR Legacy).
+- USDA ist englisch: `src/api/usdaTranslations.ts` übersetzt gängige deutsche Begriffe.
+  Ab Feature 5 übernimmt das Backend die Übersetzung.
+- Beim Antippen eines externen Treffers wird er per `upsertFood` lokal gecacht.
+- Bearbeiten eines Eintrags berechnet den Snapshot mit den aktuellen Werten des Lebensmittels neu.
+
 ## Roadmap
 
-1. ✅ Tagesübersicht  2. Manuelles Logging  3. Mikronährstoffe pro Tag  4. Zielwerte
+1. ✅ Tagesübersicht  2. ✅ Manuelles Logging  3. Mikronährstoffe pro Tag  4. Zielwerte
 5. Foto-Logging  6. Korrekturscreen  7. Verlauf (Diagramme)
