@@ -1,4 +1,4 @@
-# Nutri – Ernährungs-Tracker
+# TrackFood – Ernährungs-Tracker
 
 Mobile App (iOS + Android) zum Loggen von Mahlzeiten mit Kalorien, Makros und Mikronährstoffen.
 Später: Foto-Erkennung per Claude Vision über eine Supabase Edge Function.

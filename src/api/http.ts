@@ -9,7 +9,7 @@ export class ApiError extends Error {
   }
 }
 
-export const USER_AGENT = 'Nutri/1.0 (Expo; privat)';
+export const USER_AGENT = 'TrackFood/1.0 (Expo; privat)';
 
 /** fetch mit Timeout, Abbruch von außen und JSON-Parsing. */
 export async function fetchJson<T>(
